@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import useInquiry from '@/lib/useInquiry'
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
@@ -251,6 +252,7 @@ const CASES = [
 const PORTFOLIO = CASES
 
 export default function HomePage() {
+  const { status, handleSubmit } = useInquiry()
   const [openFaq, setOpenFaq] = useState(null)
   const [isContactModalOpen, setIsContactModalOpen] = useState(false)
 
@@ -704,39 +706,40 @@ export default function HomePage() {
                   </a>
                 </div>
                 <div className={styles.contactRight}>
-                  <form className={styles.contactForm}>
+                  {status === 'success' ? <p role="status">Заявка отправлена! Мы свяжемся с вами по указанному телефону.</p> : <form className={styles.contactForm} onSubmit={handleSubmit}>
                     <div className={styles.formRow}>
                       <div className={styles.formGroup}>
                         <label>Ваше имя</label>
-                        <input type="text" placeholder="Имя" required />
+                        <input name="name" maxLength={100} type="text" placeholder="Имя" required />
                       </div>
                       <div className={styles.formGroup}>
                         <label>Компания</label>
-                        <input type="text" placeholder="Название компании" />
+                        <input name="company" maxLength={200} type="text" placeholder="Название компании" />
                       </div>
                     </div>
                     <div className={styles.formRow}>
                       <div className={styles.formGroup}>
                         <label>Телефон *</label>
-                        <input type="tel" placeholder="+7 (999) 999-99-99" required />
+                        <input name="phone" maxLength={32} type="tel" placeholder="+7 (999) 999-99-99" required />
                       </div>
                       <div className={styles.formGroup}>
                         <label>Email</label>
-                        <input type="email" placeholder="info@company.ru" />
+                        <input name="email" maxLength={254} type="email" placeholder="info@company.ru" />
                       </div>
                     </div>
                     <div className={styles.formGroup}>
                       <label>Расскажите о вашем объекте</label>
-                      <textarea placeholder="Тип объекта, площадь, количество персонала..." rows={4} />
+                      <textarea name="message" maxLength={4000} placeholder="Тип объекта, площадь, количество персонала..." rows={4} />
                     </div>
                     <label className={styles.checkbox}>
                       <input type="checkbox" required />
                       <span>Я согласен с <Link href="/privacy-policy" className={styles.checkboxLink}>Политикой обработки персональных данных</Link></span>
                     </label>
-                    <button type="submit" className={styles.button}>
-                      Получить расчёт
+                    {status === 'error' && <p role="alert">Проверьте телефон и попробуйте отправить заявку ещё раз.</p>}
+                    <button disabled={status === 'sending'} type="submit" className={styles.button}>
+                      {status === 'sending' ? 'Отправка…' : 'Получить расчёт'}
                     </button>
-                  </form>
+                  </form>}
                 </div>
               </div>
             </div>
